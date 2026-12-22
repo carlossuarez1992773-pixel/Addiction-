@@ -1,0 +1,1685 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>addiction</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#060608">
+
+<link href="https://fonts.googleapis.com/css2?family=Rubik+Dirt&family=Rock+Salt&family=Special+Elite&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+<style>
+:root{--rojo:#d11f36;--rosa:#ff2e88;--acido:#c6ff00;--negro:#080808;--papel:#e8e2d4}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  margin:0;color:#c5c5c5;font-family:'Special Elite',monospace;background-color:var(--negro);
+  background-image:
+    repeating-linear-gradient(0deg,transparent 0 38px,rgba(209,31,54,.13) 38px 46px,transparent 46px 60px),
+    repeating-linear-gradient(90deg,transparent 0 38px,rgba(209,31,54,.13) 38px 46px,transparent 46px 60px);
+  min-height:100vh;
+}
+button,input,select{font-family:inherit}
+.checker{height:16px;background:conic-gradient(#eee 25%,#000 0 50%,#eee 0 75%,#000 0) 0 0/16px 16px}
+
+header{padding:22px 16px 26px;background:#000;text-align:center;position:relative;overflow:hidden}
+header::before,header::after{content:"★";position:absolute;color:var(--rosa);font-size:30px;top:14px;transform:rotate(-18deg)}
+header::before{left:14px}
+header::after{right:14px;content:"☠";color:var(--papel);transform:rotate(14deg)}
+.logo{margin:0;font:40px 'Rubik Dirt',Impact,sans-serif;color:var(--rojo);letter-spacing:2px;text-transform:uppercase;font-weight:400}
+.subtitle{display:inline-block;background:var(--papel);color:#000;font-size:11px;letter-spacing:3px;padding:4px 10px;transform:rotate(-2deg);margin-top:8px}
+
+main{padding:20px 14px 60px;max-width:900px;margin:auto}
+.welcome{background:var(--papel);color:#161616;padding:24px 16px 18px;margin:12px 0 26px;transform:rotate(-1deg);box-shadow:6px 6px 0 var(--rojo);position:relative}
+.welcome::before{content:"";position:absolute;width:90px;height:24px;background:rgba(198,255,0,.75);top:-12px;left:35%;transform:rotate(4deg)}
+.welcome h2{font:26px 'Rubik Dirt',Impact,sans-serif;margin:0 0 8px}
+.welcome p{font-size:13px;line-height:1.6;margin:0}
+.tag{display:inline-block;background:#000;color:var(--acido);padding:6px 10px;font-size:10px;letter-spacing:2px;margin-top:12px}
+.library-title{font:22px 'Rubik Dirt',Impact,sans-serif;color:var(--rojo);text-align:center;margin:20px 0}
+
+.btn{border:2px solid #000;background:var(--rojo);color:#fff;padding:12px;font-weight:bold;letter-spacing:1px;font-size:12px;cursor:pointer;box-shadow:4px 4px 0 #000,4px 4px 0 1px var(--rosa);min-width:0}
+.btn:active{transform:translate(3px,3px);box-shadow:none}
+.btn.dark{background:#222}
+.btn.acid{background:var(--acido);color:#000}
+.row{display:flex;gap:10px;margin-top:12px}
+.row>*{flex:1;min-width:0}
+
+input[type=text],input[type=search],input[type=number],input[type=file],select{width:100%;background:#000;border:2px dashed #7a2431;color:#eee;padding:11px;font-size:13px}
+input[type=file]{font-size:11px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 2px}
+.chip{background:#000;color:#ddd;border:1px solid #777;padding:7px 11px;font-size:11px;white-space:nowrap;cursor:pointer}
+.chip.on{background:var(--rosa);color:#000;border-color:#000;transform:rotate(-3deg)}
+
+.manga-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 12px;margin-top:8px}
+@media(max-width:380px){.manga-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:700px){.manga-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.manga-card{background:#000;border:2px solid var(--papel);padding:6px;cursor:pointer;position:relative;transform:rotate(-1.4deg);box-shadow:4px 4px 0 var(--rojo)}
+.manga-card:nth-child(even){transform:rotate(1.4deg)}
+.cover-box{aspect-ratio:2/3;background:#241719;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:42px}
+.cover-box img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fav{position:absolute;top:-10px;right:-8px;font-size:24px;color:var(--acido);text-shadow:2px 2px 0 #000}
+.manga-name{font-size:12px;margin-top:7px;color:#eee;overflow-wrap:anywhere}
+.manga-info{font-size:10px;color:#999;margin-top:4px}
+.bar{height:5px;background:#333;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--acido)}
+.empty{text-align:center;color:#999;padding:30px 0;grid-column:1/-1}
+
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:10;padding:14px;overflow-y:auto}
+.modal.open{display:block}
+.modal-content{max-width:450px;margin:20px auto;background:#111;border:3px solid var(--rojo);box-shadow:7px 7px 0 var(--rosa);padding:18px}
+.modal h2{font:19px 'Rubik Dirt',Impact,sans-serif;color:var(--rojo);overflow-wrap:anywhere;margin-top:0}
+.modal h3{font:14px 'Rubik Dirt',Impact,sans-serif;color:var(--rosa);margin:24px 0 8px}
+.modal label{display:block;font-size:12px;margin:14px 0 6px;color:#bbb}
+.detail-cover{width:55%;max-width:190px;margin:10px auto;border:3px solid var(--papel);transform:rotate(-2deg)}
+.volume{background:#1a0f11;border-left:5px solid var(--rojo);padding:10px;margin-top:10px;font-size:12px}
+.volume img{float:left;width:64px;aspect-ratio:2/3;object-fit:cover;margin:0 10px 6px 0;border:2px solid var(--papel)}
+.volume .row{clear:both}
+.volume strong{color:var(--rosa)}
+.volume .row{margin-top:9px}
+.volume .btn{padding:8px 4px;font-size:11px}
+
+.shelf{max-width:900px;margin:auto;padding-bottom:40px}
+.series-head{display:flex;gap:14px;margin:18px 0;padding-bottom:16px;border-bottom:2px dashed var(--rojo)}
+.series-head .detail-cover{width:100px;flex-shrink:0;margin:0;align-self:flex-start}
+.series-head>div:last-child{min-width:0;flex:1}
+.series-head h2{margin:0 0 6px}
+.series-head .tools{flex-wrap:wrap}
+.remove{position:absolute;top:-8px;right:-8px;background:var(--rojo);color:#fff;border:1px solid #000;width:38px;height:38px;cursor:pointer;z-index:2}
+#addVolumeBox{margin-top:28px}
+#addVolumeBox summary{list-style:none;text-align:center}
+#addVolumeBox label{display:block;font-size:12px;margin:14px 0 6px}
+#detailModal{background:var(--negro)}
+#reader{display:none;position:fixed;inset:0;z-index:20;background:#000}
+#reader.open{display:block}
+#stage{position:absolute;inset:0;overflow:auto;touch-action:pan-x pan-y;display:flex}
+#pages{margin:auto;display:flex;align-items:center;flex-shrink:0}
+.sheet{position:fixed;display:flex;align-items:center;pointer-events:none}
+.sheet img{display:block;flex-shrink:0}
+#pages img{display:block;flex-shrink:0;user-select:none;-webkit-user-drag:none}
+#pages.scroll{flex-direction:column;margin:0 auto}
+#pages.scroll img{min-height:120px}
+.hud{position:absolute;left:0;right:0;background:rgba(0,0,0,.93);padding:8px;z-index:2}
+#top{top:0;border-bottom:3px solid var(--rojo)}
+#bottom{bottom:0;border-top:3px solid var(--rojo);padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+.hidden-hud .hud{display:none}
+#readerTitle{font:15px 'Rubik Dirt',Impact,sans-serif;color:#eee;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0;align-self:center}
+.tools{display:flex;gap:6px;overflow-x:auto;padding-top:6px}
+.tool{background:#1b1b1b;color:#eee;border:1px solid var(--rojo);padding:9px 11px;font-size:11px;white-space:nowrap;cursor:pointer}
+.tool.on{background:var(--acido);color:#000}
+#slider{width:100%;accent-color:var(--rosa)}
+#counter{text-align:center;font-size:12px;color:var(--acido)}
+#loading{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-4deg);background:var(--papel);color:#000;padding:10px 18px;z-index:3;display:none;pointer-events:none}
+#thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.thumb{border:2px solid #444;min-height:120px;cursor:pointer;text-align:center;font-size:11px}
+.thumb img{width:100%;display:block}
+.thumb.on{border-color:var(--acido)}
+.thumb.marked{border-color:var(--rosa)}
+.range label{display:flex;justify-content:space-between}
+.range input{width:100%;accent-color:var(--rosa)}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) rotate(-2deg);background:var(--acido);color:#000;padding:10px 16px;font-size:12px;z-index:50;display:none;max-width:90%;text-align:center}
+
+/* ===== MINIMAL: armario negro, letras blancas ===== */
+body{background:#0a0a0a;color:#ddd}
+header{padding:30px 16px 18px;background:none;border-bottom:1px solid #333}
+header::before,header::after{display:none}
+.logo,.library-title,.modal h2,.modal h3,.series-head h2,.manga-name,#readerTitle{font-family:'Rubik Dirt',Impact,sans-serif;color:#fff;font-weight:400;text-transform:uppercase}
+.logo{font-size:38px;letter-spacing:4px}
+.subtitle{background:none;color:#777;transform:none;padding:0}
+.library-title{font-size:18px;letter-spacing:5px;text-align:left;margin:30px 0 14px}
+.modal h3{font-size:14px}
+.btn,.btn.dark,.btn.acid,.tool,.tool.on,.chip,.chip.on,.remove{background:transparent;color:#fff;border:1px solid #444;box-shadow:none;transform:none}
+.btn:active,.tool:active{background:#222;transform:none}
+.tool.on,.chip.on{background:#fff;color:#000;border-color:#fff}
+.chips .chip{border-color:transparent;padding:6px 8px}
+.chips .chip.on{border-color:#fff}
+input[type=text],input[type=search],input[type=number],input[type=file],select{background:transparent;border:0;border-bottom:1px solid #444;border-radius:0}
+select option{background:#000}
+.manga-grid{gap:30px 12px}
+.manga-card,.manga-card:nth-child(even){background:none;border:0;padding:0;box-shadow:none;transform:none}
+.manga-card::after{content:"";position:absolute;left:-6px;right:-6px;bottom:-12px;height:3px;background:#3a3a3a}
+.cover-box,.detail-cover{background:#161616;border:0;transform:none;box-shadow:0 8px 14px rgba(0,0,0,.8);color:#555}
+.manga-name{font-size:12px;letter-spacing:1px}
+.manga-info{color:#777}
+.bar{height:2px;background:#222}
+.bar i{background:#fff}
+.fav{color:#fff}
+.remove{background:rgba(0,0,0,.75);top:4px;right:4px}
+.series-head{border-bottom:1px solid #333}
+.modal-content{border:1px solid #333;box-shadow:none;background:#0d0d0d}
+#detailModal{background:#0a0a0a}
+#top,#bottom{border-color:#333}
+#slider,.range input{accent-color:#fff}
+#counter{color:#aaa}
+#loading,#toast{background:#fff;color:#000;transform:translateX(-50%)}
+#loading{transform:translate(-50%,-50%)}
+
+/* ===== DARK: grano, glitch y blanco quemado ===== */
+body{background:radial-gradient(ellipse at 50% 0,#1c1c20 0,#050505 60%) fixed #050505}
+body::after,.modal::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:5;opacity:.13;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.logo{text-shadow:-2px 0 rgba(0,255,255,.55),2px 0 rgba(255,0,60,.6),0 0 18px rgba(255,255,255,.35);animation:glitch 4s infinite steps(1)}
+@keyframes glitch{0%,92%,100%{transform:none}93%{transform:translate(-3px,1px) skewX(8deg)}95%{transform:translate(3px,-1px) skewX(-6deg)}97%{transform:translate(-1px,0)}}
+@media(prefers-reduced-motion:reduce){.logo{animation:none}}
+.subtitle::before{content:"† "}.subtitle::after{content:" †"}
+.library-title::before{content:"✝ "}
+.cover-box img{filter:grayscale(.45) contrast(1.2) brightness(.92)}
+.manga-card::after{background:linear-gradient(90deg,#111,#8a8a8a,#111);height:2px}
+.series-head h2,.manga-name{text-shadow:-1px 0 rgba(0,255,255,.45),1px 0 rgba(255,0,60,.5)}
+#musicModal .volume{background:transparent;border-left:1px solid #fff}
+#musicModal .volume strong{color:#fff}
+#splash{position:fixed;inset:0;z-index:60;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .6s}
+#splash.out{opacity:0;pointer-events:none}
+#splash video{width:100%;max-height:70vh;object-fit:contain}
+#splash .name{font:38px/1.8 'Rock Salt',cursive;color:#fff;margin-top:8px}
+#splash button{visibility:hidden;background:none;border:1px solid #555;color:#fff;padding:10px 18px;margin-top:14px}
+h1.logo{font-family:'Rock Salt',cursive;text-transform:none;letter-spacing:1px;font-size:34px;line-height:1.8}
+@keyframes bye{to{opacity:0;visibility:hidden}}
+/* Capitulos en lista, sin imagenes */
+#volumeList{display:flex;flex-direction:column;gap:26px}
+#volumeList .cover-box{display:none}
+#volumeList .manga-card{min-height:42px;padding-right:50px}
+</style>
+</head>
+<body>
+
+<div id="splash">
+  <video id="intro" src="intro.mp4" playsinline preload="auto"></video>
+  <div class="name">addiction</div>
+  <button id="enterBtn">TOCA PARA ENTRAR</button>
+</div>
+
+<header>
+  <h1 class="logo">addiction</h1>
+  <div class="subtitle">LEE · ESCUCHA · PIÉRDETE · v10</div>
+</header>
+
+<main>
+
+  <button class="btn acid" id="continueBtn" style="width:100%;display:none"></button>
+  <div class="row">
+    <button class="btn" id="openFileBtn">ABRIR ARCHIVO</button>
+    <button class="btn dark" id="addBtn">+ NUEVO MANGA</button>
+  </div>
+  <input type="file" id="quickFile" multiple hidden>
+
+  <h2 class="library-title">MI ARMARIO</h2>
+  <input type="search" id="search" placeholder="Buscar...">
+  <div class="chips" id="filters"></div>
+  <select id="sort">
+    <option value="name">Orden A-Z</option>
+    <option value="recent">Leídos recientemente</option>
+    <option value="new">Agregados recientemente</option>
+    
+  </select>
+  <div class="manga-grid" id="mangaGrid" style="margin-top:20px"></div>
+
+  <div class="row" style="margin-top:36px">
+    <button class="btn dark" id="exportBtn">GUARDAR RESPALDO</button>
+    <button class="btn dark" id="importBtn">RESTAURAR</button>
+  </div>
+  <input type="file" id="backupFile" accept=".json,application/json" hidden>
+</main>
+
+<div class="modal" id="addModal">
+  <div class="modal-content">
+    <h2 id="formTitle">NUEVO MANGA</h2>
+    <label>Título de la obra</label>
+    <input id="mangaTitle" type="text" placeholder="Nombre del manga">
+    <label>Portada (opcional)</label>
+    <input id="mangaCover" type="file" accept="image/*">
+    <div class="row">
+      <button class="btn" id="saveBtn">GUARDAR FICHA</button>
+      <button class="btn dark" data-close>CANCELAR</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="detailModal">
+  <div class="shelf">
+    <button class="tool" data-close>◀ BIBLIOTECA</button>
+    <div class="series-head">
+      <div class="cover-box detail-cover" id="detailCover"></div>
+      <div>
+        <h2 id="detailTitle"></h2>
+        <div class="manga-info" id="detailInfo"></div>
+        <div class="tools">
+          <button class="tool" id="favBtn"></button>
+          <button class="tool" id="editBtn">EDITAR</button>
+          <button class="tool" id="deleteBtn">BORRAR</button>
+        </div>
+      </div>
+    </div>
+    <div class="manga-grid" id="volumeList"></div>
+    <details id="addVolumeBox">
+      <summary class="btn">+ AGREGAR O ACTUALIZAR TOMO</summary>
+      <label>Número de tomo</label>
+      <input id="volumeNumber" type="text" placeholder="Ejemplo: 1">
+      <label>Capítulo actual</label>
+      <input id="volumeChapter" type="text" placeholder="Ejemplo: 5">
+      <label>Archivo PDF, CBZ, CBR o imágenes (opcional)</label>
+      <input id="volumeFile" type="file" multiple>
+      <button class="btn" id="volumeBtn" style="width:100%;margin-top:14px">GUARDAR TOMO</button>
+    </details>
+  </div>
+</div>
+
+<div id="reader">
+  <div id="stage"><div id="pages"></div></div>
+  <div id="loading">CARGANDO... ☠</div>
+  <div class="hud" id="top">
+    <div style="display:flex;gap:8px">
+      <button class="tool" id="backBtn">✖ SALIR</button>
+      <div id="readerTitle"></div>
+      <button class="tool" id="markBtn">☆</button>
+    </div>
+    <div class="tools">
+      <button class="tool" id="musicBtn">♫ MÚSICA</button>
+      <button class="tool" id="modeBtn"></button>
+      <button class="tool" id="rtlBtn"></button>
+      <button class="tool" id="fitBtn"></button>
+      <button class="tool" id="zoomOut">ZOOM −</button>
+      <button class="tool" id="zoomIn">ZOOM +</button>
+      <button class="tool" id="rotateBtn">↻ GIRAR</button>
+      <button class="tool" id="thumbsBtn">▦ PÁGINAS</button>
+      <button class="tool" id="filterBtn">◐ COLOR</button>
+      <button class="tool" id="autoBtn">▶ AUTO</button>
+      <button class="tool" id="fullBtn">⛶ COMPLETA</button>
+    </div>
+  </div>
+  <div class="hud" id="bottom">
+    <input type="range" id="slider" min="1" value="1">
+    <div id="counter"></div>
+    <div class="tools" style="justify-content:space-between">
+      <button class="tool" id="prevVol">⏮ TOMO</button>
+      <button class="tool" id="leftBtn">◀</button>
+      <button class="tool" id="gotoBtn">IR A...</button>
+      <button class="tool" id="rightBtn">▶</button>
+      <button class="tool" id="nextVol">TOMO ⏭</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="thumbModal" style="z-index:30">
+  <div class="modal-content">
+    <h2>PÁGINAS</h2>
+    <div id="thumbs"></div>
+    <div class="row"><button class="btn dark" data-close>CERRAR</button></div>
+  </div>
+</div>
+
+<div class="modal" id="colorModal" style="z-index:30;background:rgba(0,0,0,.4)">
+  <div class="modal-content range">
+    <h2>COLOR</h2>
+    <label>Brillo</label><input type="range" data-set="bright" min="30" max="170">
+    <label>Contraste</label><input type="range" data-set="contrast" min="50" max="180">
+    <label>Blanco y negro</label><input type="range" data-set="gray" min="0" max="100">
+    <label>Sepia (luz nocturna)</label><input type="range" data-set="sepia" min="0" max="100">
+    <label>Invertir</label><input type="range" data-set="invert" min="0" max="100">
+    <label>Fondo</label>
+    <select id="bgSelect">
+      <option value="#000000">Negro</option>
+      <option value="#2a2a2a">Gris</option>
+      <option value="#e8e2d4">Papel</option>
+      <option value="#2b070d">Rojo sangre</option>
+    </select>
+    <div class="row">
+      <button class="btn dark" id="resetColor">REINICIAR</button>
+      <button class="btn" data-close>LISTO</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="musicModal" style="z-index:30">
+  <div class="modal-content">
+    <h2>Banda sonora</h2>
+    <div class="manga-info" id="cueInfo"></div>
+    <div id="moodList"></div>
+    <div class="row">
+      <button class="btn" id="slowBtn"></button>
+      <button class="btn" id="muteBtn"></button>
+    </div>
+    <div class="row">
+      <button class="btn" id="clearCue">QUITAR MARCA</button>
+      <button class="btn" data-close>LISTO</button>
+    </div>
+  </div>
+</div>
+<input type="file" id="songFile" hidden>
+
+<div class="modal" id="askModal" style="z-index:40">
+  <div class="modal-content">
+    <h3 id="askText"></h3>
+    <input type="number" id="askInput">
+    <div class="row">
+      <button class="btn" id="askNo">NO</button>
+      <button class="btn" id="askYes">SÍ</button>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const STORAGE_KEY = "mangaRoomLibrary";
+const SETTINGS_KEY = "mangaRoomSettings";
+if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+
+function read(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch (e) { return fallback; }
+}
+
+function toast(text) {
+  const t = $("toast");
+  t.textContent = text;
+  t.style.display = "block";
+  clearTimeout(t.timer);
+  t.timer = setTimeout(() => t.style.display = "none", 3200);
+}
+
+// Ventana propia de confirmación (algunos visores bloquean las del navegador)
+function ask(text, withNumber) {
+  return new Promise(done => {
+    const input = $("askInput");
+    $("askText").textContent = text;
+    input.value = "";
+    input.style.display = withNumber ? "block" : "none";
+    $("askNo").textContent = withNumber ? "CANCELAR" : "NO";
+    $("askYes").textContent = withNumber ? "IR" : "SÍ";
+    const close = value => { $("askModal").classList.remove("open"); done(value); };
+    $("askNo").onclick = () => close(false);
+    $("askYes").onclick = () => close(withNumber ? input.value : true);
+    $("askModal").classList.add("open");
+  });
+}
+
+// ---------- DATOS (conserva tu biblioteca anterior) ----------
+function normalize(data) {
+  const list = [];
+  data.forEach(old => {
+    if (!old || !old.title) return;
+    let m = list.find(x => x.title.toLowerCase() === String(old.title).toLowerCase());
+    if (!m) {
+      m = { id: old.id || uid(), title: String(old.title), cover: old.cover || "", fav: !!old.fav, status: old.status || "", last: old.last || 0, added: old.added || Date.now(), music: old.music || {}, volumes: [] };
+      list.push(m);
+    }
+    const vols = old.volumes || (old.volume ? [old] : []);
+    vols.forEach(v => m.volumes.push({
+      uid: v.uid || uid(), volume: String(v.volume), chapter: v.chapter || "Por leer",
+      file: v.file || "", cover: v.cover || "", cues: v.cues || {}, page: v.page || 0, pages: v.pages || 0, marks: v.marks || [], last: v.last || 0
+    }));
+  });
+  return list;
+}
+
+const saved = read(STORAGE_KEY, null);
+let mangas = normalize(Array.isArray(saved) ? saved : [
+  { id: 1, title: "EL CHICO QUE ME GUSTA NO ES UN CHICO", cover: "covers/el-chico.jpg", volumes: [{ volume: "1", chapter: "Por leer" }] }
+]);
+
+// "Kagurabachi - Tomo 02 (#009-018)" -> obra "Kagurabachi", tomo "2"
+function parseName(name) {
+  const clean = name.replace(/\.(pdf|cbz|cbr|zip)$/i, "").replace(/_/g, " ").trim();
+  const match = clean.match(/^(.+?)[\s\-–—:,.\[(]*\b(?:tomo|volumen|volume|vol\.?)\s*0*(\d+)\b/i);
+  return match ? { title: match[1].trim(), number: match[2] } : { title: clean, number: "" };
+}
+
+// Junta en una sola obra las fichas sueltas que ya existían (sin borrar archivos)
+function groupSeries(list) {
+  const result = [];
+  const sorted = [...list].sort((a, b) => collator.compare(a.title, b.title));
+  sorted.forEach(m => {
+    const { title, number } = parseName(m.title);
+    if (number && m.volumes.length === 1 && m.volumes[0].volume === "1") m.volumes[0].volume = number;
+    let series = result.find(x => x.title.toLowerCase() === title.toLowerCase());
+    if (!series) { m.title = title; result.push(m); series = m; }
+    else {
+      series.volumes.push(...m.volumes);
+      series.music = { ...m.music, ...series.music };
+      series.fav = series.fav || m.fav;
+      series.last = Math.max(series.last, m.last);
+      if (!series.cover) series.cover = m.cover;
+    }
+    series.volumes.sort((a, b) => collator.compare(a.volume, b.volume));
+  });
+  return result;
+}
+mangas = groupSeries(mangas);
+
+function saveLibrary() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(mangas)); return true; }
+  catch (e) { toast("No hay espacio para guardar."); return false; }
+}
+
+// Los archivos grandes (PDF, CBZ) van en IndexedDB
+let dbPromise;
+function db() {
+  return dbPromise || (dbPromise = new Promise((ok, fail) => {
+    const req = indexedDB.open("mangaRoomFiles", 1);
+    req.onupgradeneeded = () => req.result.createObjectStore("files");
+    req.onsuccess = () => ok(req.result);
+    req.onerror = () => fail(req.error);
+  }));
+}
+async function store(mode, action) {
+  const d = await db();
+  return new Promise((ok, fail) => {
+    const tx = d.transaction("files", mode);
+    const req = action(tx.objectStore("files"));
+    tx.oncomplete = () => ok(req.result);
+    tx.onerror = tx.onabort = () => fail(tx.error);
+  });
+}
+const putFile = (key, value) => store("readwrite", s => s.put(value, key));
+const getFile = key => store("readonly", s => s.get(key));
+const delFile = key => store("readwrite", s => s.delete(key));
+
+// ---------- ARCHIVOS ----------
+const isImage = f => f.type.startsWith("image/") || /\.(jpe?g|png|webp|gif|avif|bmp)$/i.test(f.name);
+
+async function describe(files) {
+  const list = [...files].sort((a, b) => collator.compare(a.name, b.name));
+  if (list.every(isImage)) return { type: "img", name: list[0].name, blobs: list };
+  if (list.length > 1) throw new Error("Elige un solo PDF/CBZ, o varias imágenes.");
+  const f = list[0];
+  const head = await f.slice(0, 4).text();
+  if (head === "%PDF") return { type: "pdf", name: f.name, blobs: [f] };
+  if (head.startsWith("PK")) return { type: "cbz", name: f.name, blobs: [f] };
+  if (head === "Rar!") return { type: "cbr", name: f.name, blobs: [f] };
+  throw new Error("Formato no compatible.");
+}
+
+async function openSource(data) {
+  if (data.type === "img") return { count: data.blobs.length, get: async i => data.blobs[i], close() {} };
+  if (data.type === "cbz") {
+    if (!window.JSZip) throw new Error("Falta internet para cargar el lector CBZ.");
+    const zip = await JSZip.loadAsync(data.blobs[0]);
+    const names = Object.keys(zip.files)
+      .filter(n => !zip.files[n].dir && !n.startsWith("__MACOSX") && /\.(jpe?g|png|webp|gif|avif|bmp)$/i.test(n))
+      .sort(collator.compare);
+    if (!names.length) throw new Error("El archivo no tiene imágenes.");
+    return { count: names.length, get: i => zip.files[names[i]].async("blob"), close() {} };
+  }
+  if (data.type === "cbr") return openRar(data.blobs[0]);
+  if (!window.pdfjsLib) throw new Error("Falta internet para cargar el lector PDF.");
+  const pdf = await pdfjsLib.getDocument({ data: await data.blobs[0].arrayBuffer(), isEvalSupported: false }).promise;
+  return {
+    count: pdf.numPages,
+    async get(i) {
+      const page = await pdf.getPage(i + 1);
+      const base = page.getViewport({ scale: 1 });
+      const width = Math.min(1400, Math.max(800, innerWidth * devicePixelRatio));
+      const viewport = page.getViewport({ scale: width / base.width });
+      const canvas = document.createElement("canvas");
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      // Lienzo en memoria normal y fondo blanco: evita páginas negras en celulares
+      const context = canvas.getContext("2d", { alpha: false, willReadFrequently: true });
+      context.fillStyle = "#fff";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      await page.render({ canvasContext: context, viewport, background: "#fff" }).promise;
+      const blob = await new Promise(ok => canvas.toBlob(ok, "image/jpeg", .9));
+      canvas.width = canvas.height = 0;
+      page.cleanup();
+      if (!blob) throw new Error("No hay memoria para dibujar la página.");
+      return blob;
+    },
+    close() { pdf.destroy(); }
+  };
+}
+
+// CBR (RAR): el descompresor se descarga solo la primera vez que abres uno
+const RAR = "https://cdn.jsdelivr.net/npm/node-unrar-js@2.0.2/";
+let rarTools;
+function loadRar() {
+  return rarTools || (rarTools = (async () => {
+    const lib = await import(RAR + "+esm");
+    for (const path of ["dist/js/unrar.wasm", "esm/js/unrar.wasm"]) {
+      const res = await fetch(RAR + path);
+      if (res.ok) return { create: lib.createExtractorFromData, wasm: await res.arrayBuffer() };
+    }
+    throw new Error("sin unrar.wasm");
+  })().catch(e => { rarTools = null; throw new Error("No cargó el lector CBR: " + e.message); }));
+}
+
+async function openRar(file) {
+  const { create, wasm } = await loadRar();
+  const extractor = await create({ data: await file.arrayBuffer(), wasmBinary: wasm });
+  const names = [...extractor.getFileList().fileHeaders]
+    .filter(h => !h.flags.directory && !h.name.startsWith("__MACOSX") && /\.(jpe?g|png|webp|gif|avif|bmp)$/i.test(h.name))
+    .map(h => h.name)
+    .sort(collator.compare);
+  if (!names.length) throw new Error("El CBR no tiene imágenes compatibles.");
+  return {
+    count: names.length,
+    async get(i) {
+      const [page] = [...extractor.extract({ files: [names[i]] }).files];
+      if (!page?.extraction) throw new Error("No pude descomprimir la página.");
+      const ext = names[i].split(".").pop().toLowerCase();
+      return new Blob([page.extraction.slice()], { type: "image/" + (ext === "jpg" ? "jpeg" : ext) });
+    },
+    close() {}
+  };
+}
+
+// Abre una imagen; si el visor no admite enlaces "blob:", la carga como data:
+async function loadBlob(blob) {
+  const b = new Uint8Array(await blob.slice(0, 12).arrayBuffer());
+  const type = b[0] === 255 && b[1] === 216 ? "image/jpeg" : b[0] === 137 && b[1] === 80 ? "image/png" :
+    b[0] === 71 && b[1] === 73 ? "image/gif" : b[0] === 82 && b[8] === 87 ? "image/webp" : blob.type;
+  const fixed = new Blob([blob], { type });
+  let url = URL.createObjectURL(fixed);
+  try { return { img: await loadImage(url), url }; } catch (e) { URL.revokeObjectURL(url); }
+  url = await new Promise((ok, fail) => {
+    const reader = new FileReader();
+    reader.onload = () => ok(reader.result);
+    reader.onerror = () => fail(reader.error);
+    reader.readAsDataURL(fixed);
+  });
+  try { return { img: await loadImage(url), url }; }
+  catch (e) { throw new Error(`imagen ilegible (${blob.size} bytes, inicio ${[...b.slice(0, 4)].join("-")})`); }
+}
+
+function loadImage(src) {
+  return new Promise((ok, fail) => {
+    const img = new Image();
+    img.onload = () => ok(img);
+    img.onerror = fail;
+    img.src = src;
+  });
+}
+
+async function shrink(blob, width = 360) {
+  const { img, url } = await loadBlob(blob);
+  try {
+    const c = document.createElement("canvas");
+    c.width = Math.min(width, img.naturalWidth);
+    c.height = c.width * img.naturalHeight / img.naturalWidth;
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", .75);
+  } finally { URL.revokeObjectURL(url); }
+}
+
+// Guarda un archivo en un tomo y crea la portada si falta
+async function attach(manga, vol, files) {
+  const data = await describe(files);
+  const source = await openSource(data);
+  try {
+    if (!manga.cover || manga.cover.startsWith("covers/")) {
+      try { manga.cover = await shrink(await source.get(0)); } catch (e) {}
+    }
+    try { vol.cover = await shrink(await source.get(0), 240); } catch (e) {}
+    await putFile(vol.uid, data);
+    Object.assign(vol, { file: data.name, pages: source.count, page: 0, marks: [] });
+  } finally { source.close(); }
+}
+
+// ---------- BIBLIOTECA ----------
+let filter = "todos", currentId = null, editingId = null;
+const FILTERS = { todos: "TODOS", lectura: "EN LECTURA", leer: "LEER", espera: "EN ESPERA", fav: "★ FAVORITOS", fin: "TERMINADOS" };
+const finished = v => v.pages > 0 && v.page >= v.pages - 1;
+const current = () => mangas.find(m => m.id === currentId);
+const statusOf = m => m.status || (m.volumes.some(v => v.last && !finished(v)) ? "lectura" : "");
+
+function paintCover(box, manga) {
+  box.textContent = "☠";
+  if (!manga.cover) return;
+  const img = document.createElement("img");
+  img.alt = "Portada de " + manga.title;
+  img.onerror = () => img.remove();
+  img.src = manga.cover;
+  box.appendChild(img);
+}
+
+function el(tag, className, text) {
+  const n = document.createElement(tag);
+  if (className) n.className = className;
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+
+const needsCover = m => !m.cover || m.cover.startsWith("covers/");
+
+// Crea las portadas que faltan en tomos ya guardados (una por una)
+let coverQueue = Promise.resolve();
+const coverTried = new Set();
+function makeCovers() {
+  mangas.forEach(m => m.volumes.forEach(v => {
+    if (!v.file || (v.cover && !needsCover(m)) || coverTried.has(v.uid)) return;
+    coverTried.add(v.uid);
+    coverQueue = coverQueue.then(async () => {
+      if (!v.cover) {
+        const data = await getFile(v.uid);
+        if (!data) return;
+        const source = await openSource(data);
+        try { v.cover = await shrink(await source.get(0), 240); } finally { source.close(); }
+      }
+      if (needsCover(m)) m.cover = v.cover;
+      saveLibrary(); renderLibrary();
+      if (stack.includes("detailModal")) renderDetail();
+    }).catch(e => toast("No pude crear una portada: " + (e?.message || "error")));
+  }));
+}
+
+function renderLibrary() {
+  $("filters").replaceChildren(...Object.entries(FILTERS).map(([key, label]) => {
+    const b = el("button", "chip" + (filter === key ? " on" : ""), label);
+    b.onclick = () => { filter = key; renderLibrary(); };
+    return b;
+  }));
+
+  const q = $("search").value.trim().toLowerCase();
+  const sort = $("sort").value;
+  const list = mangas.filter(m => m.title.toLowerCase().includes(q) && (
+    filter === "todos" ||
+    (filter === "fav" && m.fav) ||
+    (["lectura", "leer", "espera"].includes(filter) && statusOf(m) === filter) ||
+    (filter === "fin" && m.volumes.length && m.volumes.every(finished))
+  )).sort((a, b) => sort === "name" ? collator.compare(a.title, b.title) : sort === "new" ? b.added - a.added : b.last - a.last);
+
+  $("mangaGrid").replaceChildren(...list.map(m => {
+    const card = el("div", "manga-card");
+    const box = el("div", "cover-box");
+    paintCover(box, m);
+    const total = m.volumes.reduce((s, v) => s + v.pages, 0);
+    const done = m.volumes.reduce((s, v) => s + (v.last ? v.page + 1 : 0), 0);
+    const bar = el("div", "bar");
+    const fill = el("i");
+    fill.style.width = (total ? done / total * 100 : 0) + "%";
+    bar.appendChild(fill);
+    card.append(box, el("div", "manga-name", m.title), el("div", "manga-info", m.volumes.length + " TOMO(S)"), bar);
+    if (m.fav) card.appendChild(el("span", "fav", "★"));
+    card.onclick = () => openDetail(m.id);
+    return card;
+  }));
+  if (!list.length) $("mangaGrid").appendChild(el("div", "empty", "☠ No hay nada por aquí todavía."));
+
+  let latest;
+  mangas.forEach(m => m.volumes.forEach(v => { if (v.file && v.last && (!latest || v.last > latest.v.last)) latest = { m, v }; }));
+  const btn = $("continueBtn");
+  btn.style.display = latest ? "block" : "none";
+  if (latest) {
+    btn.textContent = `▶ SEGUIR: ${latest.m.title} · T${latest.v.volume} · pág. ${latest.v.page + 1}`;
+    btn.onclick = () => openReader(latest.m, latest.v);
+  }
+}
+
+// Ventanas (el botón "atrás" de Android las cierra)
+const stack = [];
+function show(id) {
+  $(id).classList.add("open");
+  stack.push(id);
+  history.pushState({ id }, "");
+}
+function hideTop() {
+  const id = stack.pop();
+  if (!id) return;
+  $(id).classList.remove("open");
+  if (id === "reader") closeReader();
+}
+addEventListener("popstate", hideTop);
+const goBack = () => history.back();
+document.querySelectorAll("[data-close]").forEach(b => b.onclick = goBack);
+
+function openForm(manga) {
+  editingId = manga ? manga.id : null;
+  $("formTitle").textContent = manga ? "EDITAR FICHA" : "NUEVO MANGA";
+  $("mangaTitle").value = manga ? manga.title : "";
+  $("mangaCover").value = "";
+  show("addModal");
+}
+$("addBtn").onclick = () => openForm();
+
+$("saveBtn").onclick = async () => {
+  const title = $("mangaTitle").value.trim();
+  const file = $("mangaCover").files[0];
+  if (!title) return toast("Escribe el título.");
+  if (mangas.some(m => m.id !== editingId && m.title.toLowerCase() === title.toLowerCase())) return toast("Esta obra ya está en tu biblioteca.");
+  let cover = "";
+  try { if (file) cover = await shrink(file); } catch (e) { return toast("No pude leer esa imagen."); }
+  let m = mangas.find(x => x.id === editingId);
+  if (!m) {
+    m = { id: uid(), fav: false, last: 0, added: Date.now(), cover: "", music: {}, volumes: [] };
+    mangas.push(m);
+  }
+  m.title = title;
+  if (cover) m.cover = cover;
+  saveLibrary();
+  renderLibrary();
+  if (editingId) renderDetail();
+  goBack();
+};
+
+function openDetail(id) {
+  currentId = id;
+  $("addVolumeBox").open = false;
+  ["volumeNumber", "volumeChapter", "volumeFile"].forEach(x => $(x).value = "");
+  renderDetail();
+  show("detailModal");
+}
+
+function renderDetail() {
+  const m = current();
+  if (!m) return;
+  $("detailTitle").textContent = m.title;
+  paintCover($("detailCover"), m);
+  $("favBtn").textContent = m.fav ? "★ FAVORITO" : "☆ FAVORITO";
+
+  $("detailInfo").textContent = m.volumes.length + " TOMO(S)";
+  $("volumeList").replaceChildren(...m.volumes.map(v => {
+    const card = el("div", "manga-card");
+    const box = el("div", "cover-box");
+    paintCover(box, { title: "tomo " + v.volume, cover: v.cover });
+    const bar = el("div", "bar");
+    const fill = el("i");
+    fill.style.width = (v.last && v.pages ? (v.page + 1) / v.pages * 100 : 0) + "%";
+    bar.appendChild(fill);
+    const status = !v.file ? "Subir archivo" : finished(v) ? "✔ Leído" : v.last ? `pág. ${v.page + 1}/${v.pages}` : "Por leer";
+    card.append(box, el("div", "manga-name", "TOMO " + v.volume), el("div", "manga-info", status));
+    if (v.chapter !== "Por leer") card.appendChild(el("div", "manga-info", "CAP. " + v.chapter));
+    card.appendChild(bar);
+    card.onclick = () => {
+      if (v.file) return openReader(m, v);
+      $("addVolumeBox").open = true;
+      $("volumeNumber").value = v.volume;
+      $("volumeChapter").value = v.chapter;
+      $("volumeFile").click();
+    };
+    const remove = el("button", "remove", "✕");
+    remove.setAttribute("aria-label", "Quitar tomo " + v.volume);
+    remove.onclick = async e => {
+      e.stopPropagation();
+      if (!await ask("¿Quitar el tomo " + v.volume + "?")) return;
+      m.volumes = m.volumes.filter(x => x !== v);
+      saveLibrary(); renderDetail(); renderLibrary();
+      try { await delFile(v.uid); } catch (err) {}
+    };
+    card.appendChild(remove);
+    return card;
+  }));
+  if (!m.volumes.length) $("volumeList").appendChild(el("div", "empty", "Todavía no has agregado tomos."));
+}
+
+$("favBtn").onclick = () => { const m = current(); m.fav = !m.fav; saveLibrary(); renderDetail(); renderLibrary(); };
+$("editBtn").onclick = () => openForm(current());
+$("deleteBtn").onclick = async () => {
+  const m = current();
+  if (!await ask(`¿Borrar "${m.title}" y todos sus archivos?`)) return;
+  mangas = mangas.filter(x => x !== m);
+  saveLibrary(); renderLibrary(); goBack();
+  for (const v of m.volumes) { try { await delFile(v.uid); } catch (e) {} }
+  for (const mood in m.music || {}) { try { await delFile(`music:${m.id}:${mood}`); } catch (e) {} }
+};
+
+$("volumeBtn").onclick = async () => {
+  const m = current();
+  const number = $("volumeNumber").value.trim();
+  const chapter = $("volumeChapter").value.trim();
+  const files = $("volumeFile").files;
+  if (!number) return toast("Escribe el número del tomo.");
+  let v = m.volumes.find(x => x.volume.toLowerCase() === number.toLowerCase());
+  const isNew = !v;
+  if (isNew) v = { uid: uid(), volume: number, chapter: "Por leer", file: "", page: 0, pages: 0, marks: [], cues: {}, last: 0 };
+  $("volumeBtn").disabled = true;
+  try {
+    if (files.length) { toast("Guardando archivo..."); await attach(m, v, files); }
+    if (chapter) v.chapter = chapter;
+    if (isNew) m.volumes.push(v);
+    m.volumes.sort((a, b) => collator.compare(a.volume, b.volume));
+    saveLibrary(); renderDetail(); renderLibrary();
+    ["volumeNumber", "volumeChapter", "volumeFile"].forEach(x => $(x).value = "");
+    toast("¡Tomo guardado! ☠");
+  } catch (e) {
+    toast(e.message || "No se pudo guardar el archivo (¿poco espacio?).");
+  }
+  $("volumeBtn").disabled = false;
+};
+
+// Abrir un archivo directo: crea la ficha sola
+$("openFileBtn").onclick = () => $("quickFile").click();
+$("quickFile").onchange = async () => {
+  const files = [...$("quickFile").files].sort((a, b) => collator.compare(a.name, b.name));
+  $("quickFile").value = "";
+  if (!files.length) return;
+  // Varias imágenes forman un tomo; cada PDF/CBZ/CBR es un tomo aparte
+  const groups = files.every(isImage) ? [files] : files.map(f => [f]);
+  let opened, saved = 0;
+  for (const group of groups) {
+    const { title, number } = parseName(group[0].name.replace(/\.[^.]+$/, ""));
+    let m = mangas.find(x => x.title.toLowerCase() === title.toLowerCase());
+    const isNew = !m;
+    if (isNew) m = { id: uid(), title, cover: "", fav: false, last: 0, added: Date.now(), music: {}, volumes: [] };
+    const wanted = number || "1";
+    let v = m.volumes.find(x => x.volume === wanted);
+    try {
+      if (!v || !v.file) {
+        toast(`Guardando ${saved + 1} de ${groups.length}...`);
+        const fresh = v || { uid: uid(), volume: wanted, chapter: "Por leer", file: "", cover: "", page: 0, pages: 0, marks: [], cues: {}, last: 0 };
+        await attach(m, fresh, group);
+        if (!v) m.volumes.push(v = fresh);
+        if (isNew) mangas.push(m);
+        m.volumes.sort((a, b) => collator.compare(a.volume, b.volume));
+        if (v === m.volumes[0] && v.cover) m.cover = v.cover;
+        saveLibrary(); renderLibrary();
+      }
+      saved++;
+      opened = { m, v };
+    } catch (e) {
+      toast(`${group[0].name}: ${e.message || "no se pudo guardar"}`);
+    }
+  }
+  if (!opened) return;
+  if (groups.length === 1) openReader(opened.m, opened.v);
+  else { toast(`${saved} tomo(s) guardados ☠`); openDetail(opened.m.id); }
+};
+
+// ---------- RESPALDO ----------
+$("exportBtn").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(mangas)], { type: "application/json" }));
+  a.download = "manga-room-respaldo.json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+$("importBtn").onclick = () => $("backupFile").click();
+$("backupFile").onchange = async () => {
+  try {
+    const data = JSON.parse(await $("backupFile").files[0].text());
+    if (!Array.isArray(data)) throw 0;
+    if (!await ask("¿Reemplazar tu biblioteca actual con el respaldo?")) return;
+    mangas = groupSeries(normalize(data));
+    saveLibrary(); renderLibrary();
+    toast("Respaldo restaurado.");
+  } catch (e) { toast("Ese archivo no es un respaldo válido."); }
+  finally { $("backupFile").value = ""; }
+};
+
+// ---------- LECTOR ----------
+const DEFAULTS = { mode: "single", rtl: true, fit: "screen", bright: 100, contrast: 100, gray: 0, sepia: 0, invert: 0, bg: "#000000" };
+const settings = { ...DEFAULTS, ...read(SETTINGS_KEY, {}) };
+const MODES = { single: "1 PÁGINA", double: "2 PÁGINAS", scroll: "VERTICAL" };
+const FITS = { screen: "AJUSTE: PANTALLA", width: "AJUSTE: ANCHO", height: "AJUSTE: ALTO", real: "TAMAÑO REAL" };
+let R = null; // estado del lector
+
+function saveSettings() {
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) {}
+}
+
+async function openReader(manga, vol) {
+  try {
+    $("loading").style.display = "block";
+    const data = await getFile(vol.uid);
+    if (!data) throw new Error("El archivo ya no está guardado. Súbelo otra vez.");
+    const source = await openSource(data);
+    if (R) closeReader(true);
+    R = { manga, vol, source, page: Math.min(vol.page, source.count - 1), shown: 1, zoom: 1, rotation: 0, cache: new Map(), token: 0 };
+    vol.pages = source.count;
+    $("readerTitle").textContent = `${manga.title} · T${vol.volume}`;
+    $("slider").max = source.count;
+    $("reader").classList.remove("hidden-hud");
+    if (!stack.includes("reader")) show("reader");
+    applyLook();
+    await draw();
+    keepAwake();
+  } catch (e) {
+    $("loading").style.display = "none";
+    toast(e.message || "No se pudo abrir el archivo.");
+  }
+}
+
+function closeReader(switching) {
+  if (!R) return;
+  stopAuto();
+  clearTimeout(tapTimer);
+  R.observer?.disconnect();
+  R.cache.forEach(p => p.then(x => URL.revokeObjectURL(x.url), () => {}));
+  R.source.close();
+  R = null;
+  $("pages").replaceChildren();
+  document.querySelectorAll(".sheet").forEach(n => n.remove());
+  if (!switching) {
+    stopMusic();
+    if (document.fullscreenElement) document.exitFullscreen();
+    wake?.release(); wake = null;
+    renderLibrary();
+    if (stack.includes("detailModal")) renderDetail();
+  }
+}
+
+// Convierte una página en imagen (con giro) y guarda las últimas en memoria
+function getPage(i) {
+  const state = R;
+  const key = i + ":" + state.rotation;
+  let entry = state.cache.get(key);
+  if (entry) { state.cache.delete(key); state.cache.set(key, entry); return entry; }
+  entry = (async () => {
+    let blob = await state.source.get(i);
+    let { img, url } = await loadBlob(blob);
+    if (state.rotation) {
+      const side = state.rotation % 180 !== 0;
+      const c = document.createElement("canvas");
+      c.width = side ? img.naturalHeight : img.naturalWidth;
+      c.height = side ? img.naturalWidth : img.naturalHeight;
+      const x = c.getContext("2d");
+      x.translate(c.width / 2, c.height / 2);
+      x.rotate(state.rotation * Math.PI / 180);
+      x.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2);
+      blob = await new Promise(ok => c.toBlob(ok, "image/jpeg", .92));
+      URL.revokeObjectURL(url);
+      ({ img, url } = await loadBlob(blob));
+    }
+    return { url, w: img.naturalWidth, h: img.naturalHeight };
+  })();
+  state.cache.set(key, entry);
+  entry.catch(() => state.cache.delete(key));
+  if (state.cache.size > 14) {
+    const [oldKey, old] = state.cache.entries().next().value;
+    state.cache.delete(oldKey);
+    old.then(x => {
+      if (![...$("pages").children].some(n => n.src === x.url)) URL.revokeObjectURL(x.url);
+    }, () => {});
+  }
+  return entry;
+}
+
+function size(img) {
+  const w = +img.dataset.w, h = +img.dataset.h;
+  if (!w) { img.style.width = innerWidth + "px"; img.style.height = innerWidth * 1.4 + "px"; return; }
+  const vw = $("stage").clientWidth, vh = $("stage").clientHeight;
+  const slot = vw / (settings.mode === "double" ? R.shown : 1);
+  let scale = { screen: Math.min(slot / w, vh / h), width: slot / w, height: vh / h, real: 1 }[settings.fit];
+  if (settings.mode === "scroll") scale = Math.min(vw, 900) / w;
+  img.style.width = w * scale * R.zoom + "px";
+  img.style.height = h * scale * R.zoom + "px";
+}
+
+function pageImage(info) {
+  const img = new Image();
+  img.src = info.url;
+  img.dataset.w = info.w;
+  img.dataset.h = info.h;
+  return img;
+}
+
+async function draw() {
+  const state = R, token = ++R.token;
+  state.observer?.disconnect();
+  const pages = $("pages");
+  pages.className = settings.mode === "scroll" ? "scroll" : "";
+  if (settings.mode === "scroll") return drawScroll();
+
+  $("loading").style.display = "block";
+  try {
+    const first = await getPage(state.page);
+    let second = null;
+    // En doble página la portada y las páginas anchas van solas
+    if (settings.mode === "double" && state.page > 0 && state.page + 1 < state.source.count && first.w <= first.h) {
+      const next = await getPage(state.page + 1);
+      if (next.w <= next.h) second = next;
+    }
+    if (R !== state || state.token !== token) return;
+    state.shown = second ? 2 : 1;
+    const imgs = [first, second].filter(Boolean).map(pageImage);
+    if (settings.rtl) imgs.reverse();
+    const sheet = state.flip && pages.children.length ? snapshot() : null;
+    pages.replaceChildren(...imgs);
+    imgs.forEach(size);
+    const stage = $("stage");
+    stage.scrollTop = 0;
+    stage.scrollLeft = settings.rtl ? stage.scrollWidth : 0;
+    if (sheet) flip(sheet, state.flip);
+    state.flip = 0;
+    updateProgress();
+    const ahead = state.page + state.shown;
+    if (ahead < state.source.count) getPage(ahead).catch(() => {});
+  } catch (e) {
+    toast("No se pudo mostrar la página: " + (e?.message || "error"));
+  }
+  if (R === state && state.token === token) $("loading").style.display = "none";
+}
+
+// Copia de la hoja que está en pantalla, para animarla
+function snapshot() {
+  document.querySelectorAll(".sheet").forEach(n => n.remove());
+  const pages = $("pages"), r = pages.getBoundingClientRect();
+  const sheet = pages.cloneNode(true);
+  sheet.removeAttribute("id");
+  sheet.className = "sheet";
+  Object.assign(sheet.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" });
+  return sheet;
+}
+
+// La hoja gira sobre el borde izquierdo, como en un libro
+function flip(sheet, direction) {
+  const lifted = { transform: "perspective(1400px) rotateY(-105deg)", boxShadow: "30px 0 45px rgba(0,0,0,.8)", opacity: .4 };
+  const flat = { transform: "perspective(1400px) rotateY(0deg)", boxShadow: "0 0 0 rgba(0,0,0,0)", opacity: 1 };
+  const timing = { duration: 480, easing: "ease-in-out" };
+  const moving = direction > 0 ? sheet : $("pages");
+  if (direction > 0) $("reader").insertBefore(sheet, $("top"));
+  else $("reader").insertBefore(sheet, $("stage"));
+  moving.style.transformOrigin = "left center";
+  const animation = moving.animate(direction > 0 ? [flat, lifted] : [lifted, flat], timing);
+  animation.onfinish = animation.oncancel = () => sheet.remove();
+}
+
+function drawScroll() {
+  const state = R;
+  $("loading").style.display = "none";
+  state.shown = 1;
+  const imgs = Array.from({ length: state.source.count }, (_, i) => {
+    const img = new Image();
+    img.dataset.i = i;
+    return img;
+  });
+  $("pages").replaceChildren(...imgs);
+  imgs.forEach(size);
+  state.observer = new IntersectionObserver(entries => entries.forEach(async e => {
+    const img = e.target;
+    img.dataset.visible = e.isIntersecting ? "1" : "";
+    if (!e.isIntersecting) { img.removeAttribute("src"); return; }
+    try {
+      const info = await getPage(+img.dataset.i);
+      if (R !== state || !img.dataset.visible) return;
+      img.dataset.w = info.w; img.dataset.h = info.h;
+      img.src = info.url;
+      size(img);
+    } catch (err) { toast("Error de página: " + (err?.message || "error")); }
+  }), { root: $("stage"), rootMargin: "800px 0px" });
+  imgs.forEach(i => state.observer.observe(i));
+  imgs[state.page].scrollIntoView();
+  updateProgress();
+}
+
+let saveTimer;
+function updateProgress() {
+  const { vol, manga, page, shown, source } = R;
+  // En doble página, al ver la última se cuenta como terminado
+  vol.page = Math.min(source.count - 1, page + shown - 1);
+  vol.last = manga.last = Date.now();
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveLibrary, 300);
+  $("slider").value = page + 1;
+  $("counter").textContent = `PÁGINA ${page + 1}${shown === 2 ? "-" + (page + 2) : ""} / ${source.count}`;
+  $("markBtn").textContent = vol.marks.includes(page) ? "★" : "☆";
+  syncMusic();
+}
+
+function goTo(i) {
+  if (!R) return;
+  R.page = Math.max(0, Math.min(R.source.count - 1, i));
+  if (settings.mode === "scroll") {
+    $("pages").children[R.page].scrollIntoView();
+    updateProgress();
+  } else draw();
+}
+
+async function turn(direction) {
+  if (!R) return;
+  const state = R;
+  if (direction > 0) {
+    if (state.page + state.shown >= state.source.count) return changeVolume(1);
+    state.flip = 1;
+    return goTo(state.page + state.shown);
+  }
+  if (state.page === 0) return toast("Es la primera página.");
+  let target = state.page - 1;
+  if (settings.mode === "double" && target > 1) {
+    const [a, b] = await Promise.all([getPage(target - 1), getPage(target)]);
+    if (R !== state) return;
+    if (a.w <= a.h && b.w <= b.h) target--;
+  }
+  state.flip = -1;
+  goTo(target);
+}
+const left = () => turn(-1);
+const right = () => turn(1);
+
+async function changeVolume(step, confirmFirst) {
+  const list = R.manga.volumes.filter(v => v.file);
+  const next = list[list.indexOf(R.vol) + step];
+  if (!next) { stopAuto(); return toast(step > 0 ? "☠ FIN. No hay más tomos guardados." : "No hay tomo anterior."); }
+  if (confirmFirst) {
+    const state = R;
+    stopAuto();
+    if (!await ask("¿Pasar al tomo " + next.volume + "?") || R !== state) return;
+  }
+  openReader(R.manga, next);
+}
+
+function applyLook() {
+  const s = settings;
+  // Sin filtro si todo está normal (algunos celulares pintan negro con filtros)
+  const plain = s.bright == 100 && s.contrast == 100 && !+s.gray && !+s.sepia && !+s.invert;
+  $("pages").style.filter = plain ? "none" : `brightness(${s.bright}%) contrast(${s.contrast}%) grayscale(${s.gray}%) sepia(${s.sepia}%) invert(${s.invert}%)`;
+  $("reader").style.background = s.bg;
+  $("modeBtn").textContent = MODES[s.mode];
+  $("rtlBtn").textContent = s.rtl ? "ORDEN MANGA" : "ORDEN CÓMIC";
+  $("fitBtn").textContent = FITS[s.fit];
+  $("slider").style.direction = "ltr";
+  document.querySelectorAll("[data-set]").forEach(i => i.value = s[i.dataset.set]);
+  $("bgSelect").value = s.bg;
+}
+
+function cycle(key, options) {
+  const keys = Object.keys(options);
+  settings[key] = keys[(keys.indexOf(settings[key]) + 1) % keys.length];
+  R.zoom = 1;
+  saveSettings(); applyLook(); draw();
+}
+
+function setZoom(z) {
+  if (!R) return;
+  const stage = $("stage");
+  const before = R.zoom;
+  R.zoom = Math.max(.5, Math.min(5, z));
+  const k = R.zoom / before;
+  const x = (stage.scrollLeft + stage.clientWidth / 2) * k;
+  const y = (stage.scrollTop + stage.clientHeight / 2) * k;
+  [...$("pages").children].forEach(size);
+  stage.scrollLeft = x - stage.clientWidth / 2;
+  stage.scrollTop = y - stage.clientHeight / 2;
+}
+
+// Lectura automática
+let autoTimer = null;
+function stopAuto() {
+  clearInterval(autoTimer);
+  autoTimer = null;
+  $("autoBtn").classList.remove("on");
+}
+$("autoBtn").onclick = () => {
+  if (autoTimer) return stopAuto();
+  $("autoBtn").classList.add("on");
+  $("reader").classList.add("hidden-hud");
+  if (settings.mode === "scroll") autoTimer = setInterval(() => $("stage").scrollBy(0, 2), 30);
+  else autoTimer = setInterval(() => turn(1), 7000);
+};
+
+// ---------- BANDA SONORA ----------
+// Cada manga tiene sus canciones; cada tomo guarda en qué página cambia el ambiente
+const MOODS = { pelea: "⚔ PELEA", triste: "☂ TRISTE", calma: "☾ CALMA", silencio: "✕ SILENCIO" };
+const player = new Audio();
+player.loop = true;
+let playing = "", muted = false, songMood = "", fadeTimer;
+
+function moodAt(vol, page) {
+  const marks = Object.keys(vol.cues).map(Number).filter(p => p <= page).sort((a, b) => b - a);
+  return marks.length ? vol.cues[marks[0]] : "";
+}
+
+function stopMusic() {
+  clearInterval(fadeTimer);
+  player.pause();
+  playing = "";
+}
+
+async function syncMusic() {
+  if (!R) return;
+  const { manga, vol } = R;
+  const mood = moodAt(vol, vol.page);
+  const key = !muted && manga.music[mood] ? `music:${manga.id}:${mood}` : "";
+  if (key === playing) return;
+  stopMusic();
+  if (!key) return;
+  playing = key;
+  try {
+    const song = await getFile(key);
+    if (playing !== key || !song) return;
+    URL.revokeObjectURL(player.src);
+    player.src = URL.createObjectURL(song);
+    applySlow();
+    player.volume = 0;
+    await player.play();
+    fadeTimer = setInterval(() => {
+      player.volume = Math.min(1, player.volume + .1);
+      if (player.volume === 1) clearInterval(fadeTimer);
+    }, 80);
+  } catch (e) {
+    if (playing !== key) return;
+    playing = "";
+    toast("No pude poner la canción. Toca ♫ para intentarlo.");
+  }
+}
+
+function applySlow() {
+  player.preservesPitch = !settings.slowed;
+  player.defaultPlaybackRate = player.playbackRate = settings.slowed ? .85 : 1;
+}
+
+function renderMusic() {
+  const { manga, vol } = R;
+  const now = moodAt(vol, vol.page);
+  $("cueInfo").textContent = `Pág. ${vol.page + 1} · ahora: ${now ? MOODS[now] : "sin música"}`;
+  $("slowBtn").textContent = settings.slowed ? "SLOWED: SÍ" : "SLOWED: NO";
+  $("muteBtn").textContent = muted ? "SONIDO: NO" : "SONIDO: SÍ";
+  $("moodList").replaceChildren(...Object.entries(MOODS).map(([mood, label]) => {
+    const box = el("div", "volume");
+    box.appendChild(el("strong", "", label));
+    const row = el("div", "row");
+    const mark = el("button", "btn", "DESDE ESTA PÁGINA");
+    mark.onclick = () => {
+      vol.cues[vol.page] = mood;
+      saveLibrary(); renderMusic(); syncMusic();
+      toast(mood !== "silencio" && !manga.music[mood] ? "Marca guardada. Falta elegir la canción." : "Marca guardada ♫");
+    };
+    if (mood !== "silencio") {
+      box.appendChild(el("div", "manga-info", manga.music[mood] || "Sin canción"));
+      const pick = el("button", "btn", "ELEGIR CANCIÓN");
+      pick.onclick = () => { songMood = mood; $("songFile").click(); };
+      row.appendChild(pick);
+    }
+    row.appendChild(mark);
+    box.appendChild(row);
+    return box;
+  }));
+}
+
+$("musicBtn").onclick = () => { stopAuto(); renderMusic(); show("musicModal"); syncMusic(); };
+$("songFile").onchange = async () => {
+  const file = $("songFile").files[0];
+  $("songFile").value = "";
+  if (!file || !R) return;
+  const manga = R.manga, key = `music:${manga.id}:${songMood}`;
+  try {
+    await putFile(key, file);
+    manga.music[songMood] = file.name;
+    saveLibrary();
+    if (playing === key) stopMusic();
+    renderMusic(); syncMusic();
+  } catch (e) { toast("No pude guardar la canción."); }
+};
+$("slowBtn").onclick = () => { settings.slowed = !settings.slowed; saveSettings(); applySlow(); renderMusic(); };
+$("muteBtn").onclick = () => { muted = !muted; renderMusic(); syncMusic(); };
+$("clearCue").onclick = () => {
+  const marks = Object.keys(R.vol.cues).map(Number).filter(p => p <= R.vol.page);
+  if (!marks.length) return toast("No hay marcas aquí.");
+  delete R.vol.cues[Math.max(...marks)];
+  saveLibrary(); renderMusic(); syncMusic();
+};
+
+// Mantener la pantalla encendida
+let wake = null;
+async function keepAwake() {
+  try { if (!wake || wake.released) wake = await navigator.wakeLock?.request("screen"); } catch (e) {}
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { if (R) { saveLibrary(); stopMusic(); } }
+  else if (R) { keepAwake(); syncMusic(); }
+});
+
+// Toques: izquierda / centro / derecha, doble toque al centro = zoom
+let tapTimer = null, touch = null, pinch = null;
+const stage = $("stage");
+stage.addEventListener("click", e => {
+  if (!R) return;
+  stopAuto();
+  const x = e.clientX / innerWidth;
+  if (settings.mode !== "scroll" && x < .3) return left();
+  if (settings.mode !== "scroll" && x > .7) return right();
+  if (tapTimer) {
+    clearTimeout(tapTimer); tapTimer = null;
+    return setZoom(R.zoom > 1 ? 1 : 2.2);
+  }
+  tapTimer = setTimeout(() => { tapTimer = null; $("reader").classList.toggle("hidden-hud"); }, 260);
+});
+
+const distance = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+stage.addEventListener("touchstart", e => {
+  if (e.touches.length === 2) { pinch = { d: distance(e.touches), z: R.zoom }; touch = null; return; }
+  const max = stage.scrollWidth - stage.clientWidth;
+  touch = {
+    x: e.touches[0].clientX, y: e.touches[0].clientY,
+    atLeft: stage.scrollLeft <= 2, atRight: stage.scrollLeft >= max - 2
+  };
+}, { passive: true });
+stage.addEventListener("touchmove", e => {
+  if (pinch && e.touches.length === 2) {
+    e.preventDefault();
+    setZoom(pinch.z * distance(e.touches) / pinch.d);
+  }
+}, { passive: false });
+stage.addEventListener("touchend", e => {
+  if (pinch) { if (!e.touches.length) pinch = null; return; }
+  if (!touch || settings.mode === "scroll") return;
+  const dx = e.changedTouches[0].clientX - touch.x;
+  const dy = e.changedTouches[0].clientY - touch.y;
+  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    if (dx > 0 && touch.atLeft) left();
+    else if (dx < 0 && touch.atRight) right();
+  }
+  touch = null;
+});
+
+stage.addEventListener("scroll", () => {
+  if (!R || settings.mode !== "scroll") return;
+  const middle = stage.clientHeight / 2;
+  const i = [...$("pages").children].findIndex(img => img.getBoundingClientRect().bottom > middle);
+  if (i >= 0 && i !== R.page) { R.page = i; updateProgress(); }
+});
+
+$("backBtn").onclick = goBack;
+$("leftBtn").onclick = left;
+$("rightBtn").onclick = right;
+$("prevVol").onclick = () => changeVolume(-1);
+$("nextVol").onclick = () => changeVolume(1);
+$("modeBtn").onclick = () => { stopAuto(); cycle("mode", MODES); };
+$("fitBtn").onclick = () => cycle("fit", FITS);
+$("rtlBtn").onclick = () => { settings.rtl = !settings.rtl; saveSettings(); applyLook(); draw(); };
+$("zoomIn").onclick = () => setZoom(R.zoom * 1.3);
+$("zoomOut").onclick = () => setZoom(R.zoom / 1.3);
+$("rotateBtn").onclick = () => { R.rotation = (R.rotation + 90) % 360; draw(); };
+$("slider").oninput = () => $("counter").textContent = `IR A ${$("slider").value} / ${R.source.count}`;
+$("slider").onchange = () => goTo($("slider").value - 1);
+$("gotoBtn").onclick = async () => {
+  const n = parseInt(await ask(`Ir a la página (1-${R.source.count})`, true), 10);
+  if (n) goTo(n - 1);
+};
+$("markBtn").onclick = () => {
+  const marks = R.vol.marks;
+  const i = marks.indexOf(R.page);
+  if (i < 0) marks.push(R.page); else marks.splice(i, 1);
+  saveLibrary(); updateProgress();
+  toast(i < 0 ? "Marcador guardado ★" : "Marcador quitado");
+};
+$("fullBtn").onclick = async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch (e) { toast("Tu navegador no permite pantalla completa aquí."); }
+};
+
+// Miniaturas (las marcadas salen en rosa y primero)
+let thumbObserver, thumbQueue = Promise.resolve();
+$("thumbsBtn").onclick = () => {
+  const state = R;
+  thumbObserver?.disconnect();
+  thumbObserver = new IntersectionObserver(entries => entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    const box = e.target;
+    thumbObserver.unobserve(box);
+    thumbQueue = thumbQueue.then(async () => {
+      if (R !== state || !box.isConnected) return;
+      const img = new Image();
+      img.src = await shrink(await state.source.get(+box.dataset.i), 180);
+      box.prepend(img);
+    }).catch(() => {});
+  }), { root: $("thumbModal"), rootMargin: "200px" });
+
+  const order = [...state.vol.marks].sort((a, b) => a - b);
+  for (let i = 0; i < state.source.count; i++) if (!order.includes(i)) order.push(i);
+  const boxes = order.map(i => {
+    const marked = state.vol.marks.includes(i);
+    const box = el("div", "thumb" + (marked ? " marked" : "") + (i === state.page ? " on" : ""));
+    box.dataset.i = i;
+    box.appendChild(el("div", "", (marked ? "★ " : "") + (i + 1)));
+    box.onclick = () => { goBack(); goTo(i); };
+    return box;
+  });
+  $("thumbs").replaceChildren(...boxes);
+  show("thumbModal");
+  boxes.forEach(b => thumbObserver.observe(b));
+};
+
+$("filterBtn").onclick = () => { applyLook(); show("colorModal"); };
+document.querySelectorAll("[data-set]").forEach(input => input.oninput = () => {
+  settings[input.dataset.set] = +input.value;
+  saveSettings(); applyLook();
+});
+$("bgSelect").onchange = () => { settings.bg = $("bgSelect").value; saveSettings(); applyLook(); };
+$("resetColor").onclick = () => {
+  Object.assign(settings, { bright: 100, contrast: 100, gray: 0, sepia: 0, invert: 0, bg: "#000000" });
+  saveSettings(); applyLook();
+};
+
+addEventListener("keydown", e => {
+  if (!R || stack.at(-1) !== "reader") return;
+  if (e.key === "ArrowLeft") left();
+  if (e.key === "ArrowRight") right();
+  if (e.key === "Escape") goBack();
+});
+addEventListener("resize", () => { if (R) [...$("pages").children].forEach(size); });
+
+$("search").oninput = renderLibrary;
+$("sort").onchange = renderLibrary;
+navigator.storage?.persist?.();
+saveLibrary();
+renderLibrary();
+makeCovers();
+
+// Entrada: video con música; tocar mientras suena la salta
+(() => {
+  const splash = $("splash"), video = $("intro"), enter = $("enterBtn");
+  const close = () => { video.pause(); splash.classList.add("out"); setTimeout(() => splash.remove(), 600); };
+  const blocked = () => enter.style.visibility = "visible";
+  video.onended = close;
+  video.onerror = close;
+  splash.onclick = () => {
+    if (enter.style.visibility === "visible") { enter.style.visibility = "hidden"; video.play().catch(close); }
+    else close();
+  };
+  video.play().catch(e => e.name === "NotAllowedError" ? blocked() : close());
+})();
+// App instalable y sin internet (solo cuando está publicada en https)
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  navigator.serviceWorker.register("sw.js").then(() => navigator.serviceWorker.ready).then(() => {
+    const warm = () => loadRar().catch(() => {}); // deja guardado el lector CBR
+    if (navigator.serviceWorker.controller) warm();
+    else navigator.serviceWorker.addEventListener("controllerchange", warm, { once: true });
+  }).catch(() => {});
+}
+</script>
+<script>
+// MANGA ROOM: capítulos en vez de tomos + hoja que se dobla
+(() => {
+  const words = t => String(t)
+    .replace(/TOMO\(S\)/g, "CAPÍTULO(S)").replace(/tomo\(s\)/g, "capítulo(s)")
+    .replace(/^TOMO (?=\S)/, "CAP. ").replace(/· T(?=[\d.]+( ·|$))/, "· Cap. ")
+    .replace(/\btomos\b/g, "capítulos").replace(/\btomo\b/g, "capítulo");
+  const fix = sel => document.querySelectorAll(sel).forEach(n => n.textContent = words(n.textContent));
+
+  const oldDetail = renderDetail;
+  renderDetail = () => { oldDetail(); fix("#detailInfo, #volumeList .manga-name, #volumeList .manga-info, #volumeList .empty"); };
+  const oldLibrary = renderLibrary;
+  renderLibrary = () => { oldLibrary(); fix("#mangaGrid .manga-info, #continueBtn"); };
+  const oldReader = openReader;
+  openReader = async (m, v) => { await oldReader(m, v); fix("#readerTitle"); };
+  const oldAsk = ask;
+  ask = (t, n) => oldAsk(words(t), n);
+  const oldToast = toast;
+  toast = t => oldToast(words(t));
+  $("search").oninput = renderLibrary;
+  $("sort").onchange = renderLibrary;
+  $("prevVol").textContent = "⏮ CAP.";
+  $("nextVol").textContent = "CAP. ⏭";
+
+  // Quita la ficha de ejemplo (solo si no tiene archivos)
+  mangas = mangas.filter(m => !(m.id === 1 && m.volumes.every(v => !v.file)));
+  saveLibrary();
+
+  // ---------- AGREGAR VARIOS CAPÍTULOS ----------
+  const chapterOf = name => {
+    const n = name.replace(/\.[^.]+$/, "").replace(/_/g, " ");
+    const m = n.match(/\b(?:ch|chapter|cap|cap[íi]tulo)\.?\s*(\d+(?:\.\d+)?)/i);
+    if (m) return m[1];
+    const nums = n.match(/\d+(?:\.\d+)?/g);
+    return nums ? nums.pop() : n;
+  };
+  $("openFileBtn").style.display = "none";
+  $("addVolumeBox").style.display = "none";
+  const input = el("input");
+  input.type = "file"; input.multiple = true; input.hidden = true;
+  const button = el("button", "btn", "+ AGREGAR CAPÍTULOS");
+  button.style.cssText = "width:100%;margin-top:28px";
+  button.onclick = () => input.click();
+  $("addVolumeBox").after(button, input);
+
+  input.onchange = async () => {
+    const m = current();
+    const files = [...input.files].sort((a, b) => collator.compare(chapterOf(a.name), chapterOf(b.name)));
+    input.value = "";
+    button.disabled = true;
+    let saved = 0, failed = 0;
+    for (const [i, file] of files.entries()) {
+      const number = chapterOf(file.name);
+      let v = m.volumes.find(x => x.volume === number);
+      if (v && v.file) continue;
+      const fresh = v || { uid: uid(), volume: number, chapter: "Por leer", file: "", cover: "", page: 0, pages: 0, marks: [], cues: {}, last: 0 };
+      toast(`Guardando ${i + 1} de ${files.length}...`);
+      try {
+        await attach(m, fresh, [file]);
+        if (!v) m.volumes.push(fresh);
+        m.volumes.sort((a, b) => collator.compare(a.volume, b.volume));
+        saveLibrary(); renderDetail(); saved++;
+      } catch (e) { failed++; }
+    }
+    button.disabled = false;
+    renderLibrary();
+    toast(`${saved} guardados` + (failed ? `, ${failed} con error` : "") + " ☠");
+  };
+
+  // ---------- HOJA REALISTA ----------
+  const oldSnapshot = snapshot;
+  snapshot = () => { $("pages").style.visibility = ""; return oldSnapshot(); };
+
+  flip = (old, direction) => {
+    const pages = $("pages");
+    const forward = direction > 0;
+    pages.style.visibility = "";
+    $("reader").insertBefore(old, $("stage"));
+    const source = forward ? old : pages;
+    const r = source.getBoundingClientRect();
+    const N = 14, width = r.width / N, rtl = false, sign = rtl ? 1 : -1;
+    const wrap = el("div", "sheet");
+    wrap.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;display:block;perspective:1600px`;
+    const strips = [], shades = [];
+    let parent = wrap;
+    for (let i = 0; i < N; i++) {
+      const strip = el("div");
+      const left = i === 0 ? (rtl ? r.width - width : 0) : (rtl ? -width : width);
+      strip.style.cssText = `position:absolute;top:0;left:${left}px;width:${width}px;height:${r.height}px;transform-style:preserve-3d;transform-origin:${rtl ? "right" : "left"} center`;
+      const front = el("div");
+      front.style.cssText = `position:absolute;top:0;left:0;width:${width + 1}px;height:100%;overflow:hidden;backface-visibility:hidden`;
+      const row = el("div");
+      const offset = rtl ? r.width - width * (i + 1) : width * i;
+      row.style.cssText = `position:absolute;top:0;left:${-offset}px;width:${r.width}px;height:100%;display:flex;align-items:center;filter:${pages.style.filter}`;
+      [...source.children].forEach(n => row.appendChild(n.cloneNode()));
+      const shade = el("div");
+      shade.style.cssText = "position:absolute;inset:0;background:#000;opacity:0";
+      front.append(row, shade);
+      const back = el("div");
+      back.style.cssText = `position:absolute;top:0;left:0;width:${width + 1}px;height:100%;background:#d8d2c4;backface-visibility:hidden;transform:rotateY(180deg)`;
+      strip.append(front, back);
+      parent.appendChild(strip);
+      parent = strip;
+      strips.push(strip);
+      shades.push(shade);
+    }
+    $("reader").insertBefore(wrap, $("top"));
+    if (!forward) pages.style.visibility = "hidden";
+
+    const start = performance.now();
+    const frame = now => {
+      if (!wrap.isConnected) return;
+      const t = Math.min(1, (now - start) / 650);
+      const eased = (1 - Math.cos(Math.PI * t)) / 2;
+      const p = forward ? eased : 1 - eased;
+      const curl = Math.sin(Math.PI * p) * 70 / N;
+      strips.forEach((s, i) => {
+        const angle = i === 0 ? p * 150 : curl;
+        s.style.transform = `rotateY(${sign * angle}deg)`;
+        const total = (p * 150 + curl * i) * Math.PI / 180;
+        shades[i].style.opacity = Math.abs(Math.sin(total)) * .45;
+      });
+      wrap.style.opacity = p > .75 ? (1 - p) * 4 : 1;
+      if (t < 1) return requestAnimationFrame(frame);
+      pages.style.visibility = "";
+      wrap.remove(); old.remove();
+    };
+    frame(start);
+  };
+
+  renderLibrary();
+})();
+</script>
+<script>
+// MANGA ROOM: estados de lectura + termómetro de tiempo
+(() => {
+  // ---------- BOTONES DE ESTADO ----------
+  const box = el("div", "tools");
+  const buttons = Object.entries({ leer: "LEER", espera: "EN ESPERA", lectura: "EN LECTURA" }).map(([key, label]) => {
+    const b = el("button", "tool", label);
+    b.onclick = () => {
+      const m = current();
+      m.status = m.status === key ? "" : key;
+      saveLibrary(); renderDetail(); renderLibrary();
+    };
+    box.appendChild(b);
+    return [key, b];
+  });
+  $("favBtn").parentNode.after(box);
+
+  // ---------- TERMÓMETRO ----------
+  const TIME_KEY = "mangaRoomTime";
+  const time = read(TIME_KEY, null) || { total: 0, mangas: {} };
+  const save = () => { try { localStorage.setItem(TIME_KEY, JSON.stringify(time)); } catch (e) {} };
+  const format = s => {
+    const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
+    return h ? `${h} h ${m} min` : m ? `${m} min ${s % 60} s` : `${s} s`;
+  };
+  const line = () => {
+    const n = el("div");
+    n.style.cssText = "text-align:center;font-size:12px;color:#aaa;margin:8px 0";
+    return n;
+  };
+  const home = line(), detail = line(), reader = line();
+  $("continueBtn").before(home);
+  box.after(detail);
+  $("counter").after(reader);
+
+  let session = 0, active = Date.now(), book = null;
+  const paint = () => {
+    home.textContent = "\u{1F321}\u{FE0F} LLEVAS LEYENDO: " + format(time.total);
+    const m = current();
+    detail.textContent = m ? "\u{1F321}\u{FE0F} TIEMPO EN ESTE MANGA: " + format(time.mangas[m.id] || 0) : "";
+    reader.textContent = `\u{1F321}\u{FE0F} Ahora: ${format(session)} · Total: ${format(time.total)}`;
+  };
+
+  // Si pasan 5 minutos sin tocar la pantalla, deja de contar
+  ["pointerdown", "touchstart", "keydown", "scroll"].forEach(type =>
+    addEventListener(type, () => active = Date.now(), { capture: true, passive: true }));
+
+  setInterval(() => {
+    if (!R) { book = null; session = 0; return; }
+    if (book !== R.manga.id) { book = R.manga.id; session = 0; active = Date.now(); }
+    if (document.hidden || Date.now() - active > 300000) return;
+    session++;
+    time.total++;
+    time.mangas[book] = (time.mangas[book] || 0) + 1;
+    if (time.total % 5 === 0) save();
+    paint();
+  }, 1000);
+  addEventListener("pagehide", save);
+  document.addEventListener("visibilitychange", save);
+
+  const oldDetail = renderDetail;
+  renderDetail = () => {
+    oldDetail();
+    const m = current();
+    if (m) buttons.forEach(([key, b]) => b.classList.toggle("on", statusOf(m) === key));
+    paint();
+  };
+  const oldLibrary = renderLibrary;
+  renderLibrary = () => { oldLibrary(); save(); paint(); };
+  $("search").oninput = renderLibrary;
+  $("sort").onchange = renderLibrary;
+  renderLibrary();
+})();
+</script>
+</body>
+</html>
